@@ -1,0 +1,18 @@
+# Compilação e dados locais
+**/bin/
+**/obj/
+*.db
+*.db-shm
+*.db-wal
+*.pdb
+*.log
+Tests/*.exe
+
+# Perfis locais do VS Code/Wokwi
+.vscode/
+Wokwi/.vscode/
+Wokwi/.vscode-profile/
+Wokwi/.vscode-extensions/
+
+# Pacotes temporários
+*.zip
