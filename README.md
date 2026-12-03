@@ -1,6 +1,6 @@
 # Automação de oito LEDs com Wokwi
 
-Projeto do desafio de Arduino do 2º bimestre de Prática de Programação, **feito junto com o [Wokwi](https://wokwi.com/)**, o simulador em que o circuito e o Arduino Uno rodam, sem precisar de placa física.
+Projeto do desafio de Arduino do 2º bimestre de Prática de Programação, **feito junto com o [Wokwi](https://wokwi.com/)**, o simulador em que o circuito e o Arduino Uno rodam, sem precisar de placa física ou aplicativo.
 
 Um aplicativo Windows Forms em C# liga e desliga oito LEDs do Arduino simulado e registra cada comando em um banco SQLite, com data, hora, dispositivo e ação.
 
