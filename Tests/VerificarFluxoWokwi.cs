@@ -46,8 +46,6 @@ internal static class VerificarFluxoWokwi
         {
             janela.Show();
             Application.DoEvents();
-            var portas = Campo<ComboBox>(janela, "portas");
-            portas.SelectedItem = "Wokwi online (VS Code)";
             Campo<Button>(janela, "conectar").PerformClick();
             janela.GetType().GetMethod("InicializarSaidas", BindingFlags.NonPublic | BindingFlags.Instance)
                 .Invoke(janela, new object[] { janela, EventArgs.Empty });

@@ -1,8 +1,6 @@
 using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.IO.Ports;
 using System.Windows.Forms;
 
 namespace Arduino
@@ -11,17 +9,11 @@ namespace Arduino
     {
         private readonly ArduinoBLL controle = new ArduinoBLL();
         private readonly SQLiteLog historico;
-        private readonly SerialPort porta = new SerialPort();
         private WokwiTcp wokwi;
-        private SimuladorWeb simulador;
-        private const string OpcaoSimulador = "Simulação no navegador";
-        private const string OpcaoWokwi = "Wokwi online (VS Code)";
         private readonly Timer esperaArduino = new Timer();
         private readonly Button[] botoes = new Button[8];
         private readonly Label[] indicadores = new Label[8];
-        private readonly ComboBox portas = new ComboBox();
         private readonly Button conectar = new Button();
-        private readonly Button atualizar = new Button();
         private readonly Button desligarTodos = new Button();
         private readonly Label status = new Label();
         private readonly Label bits = new Label();
@@ -36,34 +28,23 @@ namespace Arduino
             Font = new Font("Segoe UI", 10F);
             BackColor = Color.FromArgb(247, 249, 252);
             historico = new SQLiteLog(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "automacao.db"));
-            porta.BaudRate = 9600;
-            porta.NewLine = "\n";
-            porta.WriteTimeout = 1500;
             esperaArduino.Interval = 1800;
             esperaArduino.Tick += InicializarSaidas;
             MontarTela();
-            AtualizarPortas();
             AtualizarEstado();
             AtualizarHistorico();
         }
 
         private void MontarTela()
         {
-            var portaLabel = new Label { Text = "Conexão", Location = new Point(26, 41), AutoSize = true };
-            portas.Location = new Point(115, 36);
-            portas.Size = new Size(230, 30);
-            portas.DropDownStyle = ComboBoxStyle.DropDownList;
-            atualizar.Text = "Atualizar portas";
-            atualizar.Location = new Point(355, 34);
-            atualizar.Size = new Size(145, 33);
-            atualizar.Click += delegate { AtualizarPortas(); };
+            var portaLabel = new Label { Text = "Conexão: Wokwi (VS Code)", Location = new Point(26, 41), AutoSize = true };
             conectar.Text = "Conectar";
-            conectar.Location = new Point(510, 34);
+            conectar.Location = new Point(300, 34);
             conectar.Size = new Size(130, 33);
             conectar.Click += ConectarOuDesconectar;
             status.Text = "Desconectado";
             status.ForeColor = Color.Firebrick;
-            status.Location = new Point(655, 40);
+            status.Location = new Point(450, 40);
             status.Size = new Size(240, 25);
             bits.Font = new Font("Consolas", 13F, FontStyle.Bold);
             bits.Location = new Point(25, 83);
@@ -109,21 +90,8 @@ namespace Arduino
             tabela.Columns.Add("dataHora", "Data e hora");
             tabela.Columns.Add("dispositivo", "Dispositivo");
             tabela.Columns.Add("acao", "Ação");
-            Controls.AddRange(new Control[] { portaLabel, portas, atualizar, conectar,
+            Controls.AddRange(new Control[] { portaLabel, conectar,
                 status, bits, grade, desligarTodos, historicoLabel, tabela });
-        }
-
-        private void AtualizarPortas()
-        {
-            string anterior = portas.SelectedItem as string;
-            portas.Items.Clear();
-            portas.Items.Add(OpcaoSimulador);
-            portas.Items.Add(OpcaoWokwi);
-            string[] disponiveis = SerialPort.GetPortNames();
-            Array.Sort(disponiveis, StringComparer.OrdinalIgnoreCase);
-            portas.Items.AddRange(disponiveis);
-            int indice = anterior == null ? -1 : portas.Items.IndexOf(anterior);
-            portas.SelectedIndex = indice >= 0 ? indice : 0;
         }
 
         private void ConectarOuDesconectar(object sender, EventArgs e)
@@ -133,34 +101,14 @@ namespace Arduino
                 Desconectar();
                 return;
             }
-            if (portas.SelectedItem == null)
-            {
-                MessageBox.Show("Selecione a simulação no navegador, o Wokwi ou uma porta COM.", "Conexão");
-                return;
-            }
             try
             {
-                if (portas.SelectedItem.ToString() == OpcaoSimulador)
-                {
-                    simulador = new SimuladorWeb(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SimuladorWeb.html"));
-                    try { Process.Start(simulador.Endereco); }
-                    catch { MessageBox.Show("Abra no navegador: " + simulador.Endereco, "Simulador"); }
-                }
-                else if (portas.SelectedItem.ToString() == OpcaoWokwi)
-                {
-                    wokwi = new WokwiTcp();
-                    wokwi.Open("127.0.0.1", 4000);
-                }
-                else
-                {
-                    porta.PortName = portas.SelectedItem.ToString();
-                    porta.Open();
-                }
+                wokwi = new WokwiTcp();
+                wokwi.Open("127.0.0.1", 4000);
                 conectar.Enabled = false;
                 status.Text = "Conectando e sincronizando LEDs...";
                 status.ForeColor = Color.DarkOrange;
-                if (simulador != null) InicializarSaidas(this, EventArgs.Empty);
-                else esperaArduino.Start();
+                esperaArduino.Start();
             }
             catch (Exception erro)
             {
@@ -174,12 +122,11 @@ namespace Arduino
             esperaArduino.Stop();
             try
             {
-                // A conexão pode reiniciar um Arduino real. Sincronizamos o estado físico e a tela.
+                // Sincronizamos o estado do Arduino simulado e da tela.
                 for (int dispositivo = 1; dispositivo <= 8; dispositivo++) EnviarERegistrar(dispositivo, false);
                 conectar.Enabled = true;
                 conectar.Text = "Desconectar";
-                status.Text = simulador != null ? "Simulação no navegador" :
-                    (wokwi != null ? "Conectado ao Wokwi" : "Conectado em " + porta.PortName);
+                status.Text = "Conectado ao Wokwi";
                 status.ForeColor = Color.DarkGreen;
                 AtualizarEstado();
             }
@@ -217,12 +164,10 @@ namespace Arduino
 
         private void EnviarERegistrar(int dispositivo, bool ligar)
         {
-            if (!EstaConectado) throw new InvalidOperationException("Simulador ou porta serial desconectado.");
+            if (!EstaConectado) throw new InvalidOperationException("Wokwi desconectado.");
             string comando = dispositivo + ":" + (ligar ? "1" : "0");
-            if (wokwi != null) wokwi.WriteLine(comando);
-            else if (simulador == null) porta.WriteLine(comando);
+            wokwi.WriteLine(comando);
             controle.Definir(dispositivo, ligar);
-            if (simulador != null) simulador.AtualizarEstado(controle.Estado);
             AtualizarEstado();
             historico.Registrar(dispositivo, ligar);
             AtualizarHistorico();
@@ -260,9 +205,7 @@ namespace Arduino
         private void Desconectar()
         {
             esperaArduino.Stop();
-            if (simulador != null) { simulador.Dispose(); simulador = null; }
             if (wokwi != null) { wokwi.Dispose(); wokwi = null; }
-            if (porta.IsOpen) porta.Close();
             conectar.Enabled = true;
             conectar.Text = "Conectar";
             status.Text = "Desconectado";
@@ -273,17 +216,14 @@ namespace Arduino
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             esperaArduino.Stop();
-            if (simulador != null) simulador.Dispose();
             if (wokwi != null) wokwi.Dispose();
-            porta.Dispose();
             historico.Dispose();
             base.OnFormClosed(e);
         }
 
         private bool EstaConectado
         {
-            get { return porta.IsOpen || (wokwi != null && wokwi.IsOpen) ||
-                (simulador != null && simulador.IsOpen); }
+            get { return wokwi != null && wokwi.IsOpen; }
         }
     }
 }
