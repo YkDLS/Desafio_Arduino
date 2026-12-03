@@ -16,3 +16,6 @@ Wokwi/.vscode-extensions/
 
 # Pacotes temporários
 *.zip
+
+# Visual Studio
+.vs/
