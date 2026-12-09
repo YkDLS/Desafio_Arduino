@@ -1,4 +1,4 @@
-// Protocolo da Aula09: "numero:estado\n" (ex.: "3:1\n" liga o LED 3).
+// Protocolo: "numero:estado\n" (ex.: "3:1\n" liga o LED 3).
 // LED 1..8 nos pinos digitais 2..9, com resistor de 220 ohms em série.
 const byte PRIMEIRO_PINO = 2;
 char comando[6];

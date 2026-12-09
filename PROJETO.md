@@ -18,9 +18,7 @@ O projeto atende ao desafio do segundo bimestre: um frontend C# controla o ligar
 | `Wokwi/wokwi.toml` | Aponta para o firmware e abre a porta TCP 4000. |
 | `Wokwi/sketch.ino` | Código fonte executado pelo Arduino simulado. |
 | `Wokwi/Automacao8Leds.hex` | Firmware compilado que o Wokwi carrega. |
-| `Firmware/CompilarFirmware.ps1` | Recompila o firmware após alterações no código Arduino. |
 | `Tests/` | Verificações de estado, SQLite, interface e comunicação TCP. |
-| `dist/Automacao.exe` | Aplicativo pronto para executar. |
 
 O circuito é representado em JSON e pode ser visto no editor visual do Wokwi. O comportamento do microcontrolador é escrito no sketch Arduino (`.ino`), baseado em C++. O Wokwi executa o `.hex` compilado a partir desse código.
 
@@ -42,7 +40,7 @@ Requisitos: Windows 10/11, VS Code e extensão **Wokwi Simulator** instalada e a
 
 1. Abra a pasta `Wokwi` no VS Code.
 2. Pressione `F1` e execute **Wokwi: Start Simulator**. Mantenha a aba **Simulator** visível.
-3. Abra `dist/Automacao.exe` e clique em **Conectar**.
+3. Baixe o `Automacao.exe` na [última Release](https://github.com/YkDLS/Desafio_Arduino/releases/latest), abra o arquivo e clique em **Conectar**.
 4. Aguarde cerca de dois segundos; então ligue e desligue os LEDs e confira o histórico.
 
 O Wokwi no navegador permite testar o sketch digitando comandos no monitor serial, mas a integração com o aplicativo C# usa a extensão do VS Code e sua porta TCP local.
@@ -70,7 +68,7 @@ Abra `Arduino.sln` no Visual Studio e compile em **Release / Any CPU**; o execut
 & 'C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe' .\Arduino.sln /t:Build /p:Configuration=Release
 ```
 
-Se alterar o sketch, execute `Firmware/CompilarFirmware.ps1` para atualizar o `.hex` e reinicie o simulador. O script depende das ferramentas AVR locais indicadas dentro dele.
+Se alterar o sketch, compile-o para Arduino Uno (por exemplo, na Arduino IDE), substitua `Wokwi/Automacao8Leds.hex` pelo novo arquivo e reinicie o simulador.
 
 Os testes em `Tests/` cobrem lógica dos bits, persistência SQLite e envio TCP. A validação final para apresentação é abrir o Wokwi, conectar o aplicativo, alternar os oito LEDs e conferir os registros na tela ou com a consulta SQL acima.
 

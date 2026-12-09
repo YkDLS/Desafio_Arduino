@@ -1,6 +1,6 @@
 # Automação de oito LEDs com Wokwi
 
-Projeto do desafio de Arduino do 2º bimestre de Prática de Programação, **feito junto com o [Wokwi](https://wokwi.com/)**, o simulador em que o circuito e o Arduino Uno rodam, sem precisar de placa física ou aplicativo.
+Projeto do desafio de Arduino do 2º bimestre de Prática de Programação, **feito junto com o [Wokwi](https://wokwi.com/)**, o simulador em que o circuito e o Arduino Uno rodam, sem precisar de placa física.
 
 Um aplicativo Windows Forms em C# liga e desliga oito LEDs do Arduino simulado e registra cada comando em um banco SQLite, com data, hora, dispositivo e ação.
 
@@ -29,7 +29,7 @@ Requisitos: Windows 10 ou 11, VS Code e a extensão **Wokwi Simulator** instalad
 
 1. Abra a pasta `Wokwi` no VS Code.
 2. Pressione `F1` e execute **Wokwi: Start Simulator**. Mantenha a aba do simulador visível.
-3. Abra `dist/Automacao.exe`.
+3. Baixe o `Automacao.exe` na [última Release](https://github.com/YkDLS/Desafio_Arduino/releases/latest) e abra o arquivo.
 4. Clique em **Conectar** e aguarde a sincronização inicial.
 5. Use os botões e confira os LEDs no Wokwi e o histórico na janela do aplicativo.
 
